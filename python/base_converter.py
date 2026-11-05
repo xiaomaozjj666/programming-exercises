@@ -40,6 +40,10 @@ def parse_number(number: str, base: int):
         int_str, frac_str = text.split(".", 1)
     else:
         int_str, frac_str = text, ""
+    # 至少保留一个数字；空串、仅符号、仅小数点均属于非法输入。
+    # '.5' 与 '5.' 仍是合法小数。
+    if not int_str and not frac_str:
+        return False, 1, 0, Fraction(0)
     if not int_str:
         int_str = "0"
     int_part = 0
@@ -108,12 +112,23 @@ def run_tests() -> bool:
         ("0.5", 10, 2, "0.1"),
         ("10.5", 10, 16, "A.8"),
         ("-0.5", 10, 2, "-0.1"),
+        # 小数点边界的合法写法
+        (".5", 10, 2, "0.1"),
+        ("5.", 10, 2, "101"),
         # 超过 2^53 的大整数（Python int 任意精度，无精度丢失）
         ("9007199254740993", 10, 16, "20000000000001"),
         ("20000000000001", 16, 10, "9007199254740993"),
-        # 非法输入
+        # 非法输入：没有数字、重复符号或重复小数点
         ("2", 2, 10, "ERROR: Invalid input!"),
         ("12G", 16, 10, "ERROR: Invalid input!"),
+        ("", 10, 16, "ERROR: Invalid input!"),
+        ("+", 10, 16, "ERROR: Invalid input!"),
+        ("-", 10, 16, "ERROR: Invalid input!"),
+        (".", 10, 16, "ERROR: Invalid input!"),
+        ("-.", 10, 16, "ERROR: Invalid input!"),
+        ("+.", 10, 16, "ERROR: Invalid input!"),
+        ("1..2", 10, 16, "ERROR: Invalid input!"),
+        ("++1", 10, 16, "ERROR: Invalid input!"),
         # 进制越界
         ("255", 10, 99, "ERROR: Invalid base!"),
         ("FF", 99, 10, "ERROR: Invalid base!"),
@@ -124,8 +139,10 @@ def run_tests() -> bool:
         ok = got == expected
         if not ok:
             failed += 1
-        print(f"  [{'PASS' if ok else 'FAIL'}] {number!r} ({src}->{dst}): {got!r}"
-              + ("" if ok else f" (expected {expected!r})"))
+        print(
+            f"  [{'PASS' if ok else 'FAIL'}] {number!r} ({src}->{dst}): {got!r}"
+            + ("" if ok else f" (expected {expected!r})")
+        )
     print(f"共 {len(cases)} 个用例，失败 {failed} 个。")
     return failed == 0
 

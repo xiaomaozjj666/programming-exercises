@@ -2,7 +2,10 @@
 #include<ctype.h>
 int main(void) {
     char str[101];
-    fgets(str,101,stdin);
+    /* EOF 或读取错误时 str 未初始化，不能继续扫描。 */
+    if(fgets(str,sizeof str,stdin)==NULL) {
+        return 1;
+    }
     int u=0,l=0,s=0,d=0,o=0;
     int i=0;
     while(str[i]!='\0'&&str[i]!='\n') {

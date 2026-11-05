@@ -68,6 +68,9 @@ void parseNumber(const string& number, int base, bool& ok, int& sign,
         intStr = text.substr(0, dot);
         fracStr = text.substr(dot + 1);
     }
+    // 小数点两侧至少一侧必须有数字；拒绝空串、仅符号、仅小数点等输入。
+    // 仍保留 ".5" 与 "5." 这两种合法小数写法。
+    if (intStr.empty() && fracStr.empty()) return;
     if (intStr.empty()) intStr = "0";
 
     // 整数部分：Horner 求值（超出 long long 范围视为非法输入，避免有符号溢出 UB）
@@ -151,12 +154,24 @@ bool runTests() {
         {"0.5", 10, 2, "0.1"},
         {"10.5", 10, 16, "A.8"},
         {"-0.5", 10, 2, "-0.1"},
+        // 小数点边界的合法写法
+        {".5", 10, 2, "0.1"},
+        {"5.", 10, 2, "101"},
         // 超过 2^53 的大整数（long long 仍精确；py/js 版用 int/BigInt）
         {"9007199254740993", 10, 16, "20000000000001"},
         // 超出 long long 范围（2^63）→ 非法输入
         {"9223372036854775808", 10, 10, "ERROR: Invalid input!"},
         {"2", 2, 10, "ERROR: Invalid input!"},
         {"12G", 16, 10, "ERROR: Invalid input!"},
+        // 没有数字、重复符号或重复小数点
+        {"", 10, 16, "ERROR: Invalid input!"},
+        {"+", 10, 16, "ERROR: Invalid input!"},
+        {"-", 10, 16, "ERROR: Invalid input!"},
+        {".", 10, 16, "ERROR: Invalid input!"},
+        {"-.", 10, 16, "ERROR: Invalid input!"},
+        {"+.", 10, 16, "ERROR: Invalid input!"},
+        {"1..2", 10, 16, "ERROR: Invalid input!"},
+        {"++1", 10, 16, "ERROR: Invalid input!"},
         // 进制越界
         {"255", 10, 99, "ERROR: Invalid base!"},
         {"FF", 99, 10, "ERROR: Invalid base!"},

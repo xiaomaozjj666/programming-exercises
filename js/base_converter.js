@@ -45,6 +45,9 @@ function parseNumber(number, base) {
     intStr = text.slice(0, dot);
     fracStr = text.slice(dot + 1);
   }
+  // 至少保留一个数字；空串、仅符号、仅小数点均属于非法输入。
+  // '.5' 与 '5.' 仍是合法小数。
+  if (!intStr && !fracStr) return null;
   if (!intStr) intStr = "0";
   let intPart = 0n;
   for (const ch of intStr) {
@@ -96,7 +99,8 @@ function formatNumber(parsed, base) {
 
 /** 任意进制互转（2-36），支持负数与小数。 */
 function baseToBase(number, srcBase, dstBase) {
-  if (srcBase < 2 || srcBase > 36 || dstBase < 2 || dstBase > 36) return "ERROR: Invalid base!";
+  if (srcBase < 2 || srcBase > 36 || dstBase < 2 || dstBase > 36)
+    return "ERROR: Invalid base!";
   const parsed = parseNumber(number, srcBase);
   if (!parsed) return "ERROR: Invalid input!";
   return formatNumber(parsed, dstBase);
@@ -114,12 +118,23 @@ function runTests() {
     ["0.5", 10, 2, "0.1"],
     ["10.5", 10, 16, "A.8"],
     ["-0.5", 10, 2, "-0.1"],
+    // 小数点边界的合法写法
+    [".5", 10, 2, "0.1"],
+    ["5.", 10, 2, "101"],
     // 超过 2^53 的大整数（BigInt，无精度丢失）
     ["9007199254740993", 10, 16, "20000000000001"],
     ["20000000000001", 16, 10, "9007199254740993"],
-    // 非法输入
+    // 非法输入：没有数字、重复符号或重复小数点
     ["2", 2, 10, "ERROR: Invalid input!"],
     ["12G", 16, 10, "ERROR: Invalid input!"],
+    ["", 10, 16, "ERROR: Invalid input!"],
+    ["+", 10, 16, "ERROR: Invalid input!"],
+    ["-", 10, 16, "ERROR: Invalid input!"],
+    [".", 10, 16, "ERROR: Invalid input!"],
+    ["-.", 10, 16, "ERROR: Invalid input!"],
+    ["+.", 10, 16, "ERROR: Invalid input!"],
+    ["1..2", 10, 16, "ERROR: Invalid input!"],
+    ["++1", 10, 16, "ERROR: Invalid input!"],
     // 进制越界
     ["255", 10, 99, "ERROR: Invalid base!"],
     ["FF", 99, 10, "ERROR: Invalid base!"],
@@ -129,7 +144,9 @@ function runTests() {
     const got = baseToBase(number, src, dst);
     const ok = got === expected;
     if (!ok) failed += 1;
-    console.log(`  [${ok ? "PASS" : "FAIL"}] ${JSON.stringify(number)} (${src}->${dst}): ${JSON.stringify(got)}${ok ? "" : ` (expected ${JSON.stringify(expected)})`}`);
+    console.log(
+      `  [${ok ? "PASS" : "FAIL"}] ${JSON.stringify(number)} (${src}->${dst}): ${JSON.stringify(got)}${ok ? "" : ` (expected ${JSON.stringify(expected)})`}`,
+    );
   }
   console.log(`共 ${cases.length} 个用例，失败 ${failed} 个。`);
   return failed === 0;
@@ -141,7 +158,9 @@ function main() {
     process.exit(runTests() ? 0 : 1);
   }
   if (argv.length !== 3) {
-    console.log("用法: node base_converter.js <数字> <源进制> <目标进制>  或  --test");
+    console.log(
+      "用法: node base_converter.js <数字> <源进制> <目标进制>  或  --test",
+    );
     process.exit(2);
   }
   // 进制参数只接受纯数字串（\d 即 ASCII 数字）：Number() 会放行

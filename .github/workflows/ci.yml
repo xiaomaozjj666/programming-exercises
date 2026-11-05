@@ -71,35 +71,57 @@ jobs:
 
       - name: CLI error semantics agree across three languages
         run: |
-          # README 承诺"错误语义三语一致"：进制参数必须严格解析，
-          # 0x10 / 16.0 / 1e1 / 1_6 / 16abc / 前导空格一律拒绝（退出码 2）。
-          # 此前 JS 的 Number() 接受 0x10/1e1、C++ 的 strtol 接受 16abc、
-          # Python 的 int() 接受 1_6——三处已分别修复，此步骤锁定行为。
+          # 同时断言精确退出码与错误文本，避免把退出码 1/崩溃误判为预期失败。
           reject() {
-            if "$@" > /dev/null 2>&1; then
-              echo "UNEXPECTED SUCCESS (want exit 2): $*" >&2; exit 1;
+            local expected_status="$1" expected_output="$2"
+            shift 2
+            local output status
+            if output=$("$@" 2>&1); then status=0; else status=$?; fi
+            if [ "$status" -ne "$expected_status" ] || [ "$output" != "$expected_output" ]; then
+              echo "CLI mismatch: $* (status=$status, output=$output)" >&2
+              exit 1
             fi
           }
           PY=python/base_converter.py
           JS=js/base_converter.js
           CPP="$RUNNER_TEMP/cpp_base"
-          reject python3 "$PY" 255 0x10 2
-          reject python3 "$PY" 255 16.0 2
-          reject python3 "$PY" 255 1_6 2
-          reject python3 "$PY" 255 " 16" 2
-          reject node "$JS" 255 0x10 2
-          reject node "$JS" 255 16.0 2
-          reject node "$JS" 255 1e1 2
-          reject node "$JS" 255 " 16" 2
-          reject "$CPP" 255 0x10 2
-          reject "$CPP" 255 16.0 2
-          reject "$CPP" 255 16abc 2
-          reject "$CPP" 255 " 16" 2
-          # 合法参数的 CLI 冒烟：三语输出必须一致（255 十进制 → 十六进制 FF）
-          [ "$(python3 "$PY" 255 10 16)" = "FF" ]
-          [ "$(node "$JS" 255 10 16)" = "FF" ]
-          [ "$("$CPP" 255 10 16)" = "FF" ]
-          echo "CLI error semantics: 3 languages x 4 bad inputs + happy path OK"
+          for language in python node cpp; do
+            case "$language" in
+              python) set -- python3 "$PY" ;;
+              node) set -- node "$JS" ;;
+              cpp) set -- "$CPP" ;;
+            esac
+            for bad_base in 0x10 16.0 1_6 16abc " 16"; do
+              reject 2 "ERROR: Invalid base!" "$@" 255 "$bad_base" 2
+            done
+            for bad_number in "" + - . -. +. 1..2 ++1; do
+              reject 1 "ERROR: Invalid input!" "$@" "$bad_number" 10 16
+            done
+          done
+          # 合法整数与小数边界写法：三语输出及退出码均一致。
+          agree() {
+            local expected="$1"
+            shift
+            local py js cpp
+            py=$(python3 "$PY" "$@") && js=$(node "$JS" "$@") && cpp=$("$CPP" "$@") || exit 1
+            if [ "$py" != "$expected" ] || [ "$js" != "$expected" ] || [ "$cpp" != "$expected" ]; then
+              echo "CLI disagreement for $*: py=$py js=$js cpp=$cpp expected=$expected" >&2
+              exit 1
+            fi
+          }
+          agree FF 255 10 16
+          agree 0.1 .5 10 2
+          agree 101 5. 10 2
+          agree -0.1 -.5 10 2
+          echo "CLI semantics: exact status/output and decimal boundaries OK"
+
+      - name: C input EOF handling
+        run: |
+          if output=$("$RUNNER_TEMP/c_char" </dev/null 2>&1); then status=0; else status=$?; fi
+          [ "$status" -eq 1 ] || { echo "EOF: expected exit 1, got $status"; exit 1; }
+          [ -z "$output" ] || { echo "EOF: unexpected output: $output"; exit 1; }
+          [ "$(printf 'Hello 123\n' | "$RUNNER_TEMP/c_char")" = "1 4 1 3 0" ]
+          echo "C char counter: EOF rejected and normal input preserved"
 
       - name: Algorithm benchmark (compile + tests)
         run: |
