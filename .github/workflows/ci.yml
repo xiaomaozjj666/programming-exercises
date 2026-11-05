@@ -55,6 +55,12 @@ jobs:
           python -m py_compile python/hello.py
           python -m py_compile python/base_converter.py
 
+      - name: "Validate learning experience and exercise contracts"
+        run: |
+          python validate_exercises.py
+          python run_exercise.py --all --reference
+          python -m unittest discover -s tests -v
+
       - name: Run base converters (--test)
         run: |
           "$RUNNER_TEMP/cpp_base" --test

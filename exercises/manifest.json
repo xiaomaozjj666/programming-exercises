@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "exercises": [
+    {
+      "id": "c-hello",
+      "title": "C：第一个问候程序",
+      "language": "C",
+      "difficulty": "入门",
+      "order": 1,
+      "reference": "c/hello.c",
+      "stub": "exercises/c-hello/stub.c",
+      "test": "exercises/test_c_hello.py",
+      "answer_markers": ["Hello, C!"]
+    },
+    {
+      "id": "c-char-counter",
+      "title": "C：单行字符分类统计",
+      "language": "C",
+      "difficulty": "基础",
+      "order": 2,
+      "reference": "c/char_counter.c",
+      "stub": "exercises/c-char-counter/stub.c",
+      "test": "exercises/test_c_char_counter.py",
+      "answer_markers": ["isupper\\s*\\(", "fgets\\s*\\(", "isdigit\\s*\\("]
+    },
+    {
+      "id": "cpp-hello",
+      "title": "C++：流式输出问候语",
+      "language": "C++",
+      "difficulty": "入门",
+      "order": 3,
+      "reference": "cpp/hello.cpp",
+      "stub": "exercises/cpp-hello/stub.cpp",
+      "test": "exercises/test_cpp_hello.py",
+      "answer_markers": ["Hello, C\\+\\+!"]
+    },
+    {
+      "id": "cpp-base-converter",
+      "title": "C++：任意进制转换器",
+      "language": "C++",
+      "difficulty": "进阶",
+      "order": 4,
+      "reference": "cpp/base_converter.cpp",
+      "stub": "exercises/cpp-base-converter/stub.cpp",
+      "test": "exercises/test_cpp_base_converter.py",
+      "answer_markers": [
+        "LLONG_MAX",
+        "parseNumber\\s*\\(",
+        "while\\s*\\(\\s*n\\s*>\\s*0"
+      ]
+    },
+    {
+      "id": "js-hello",
+      "title": "JavaScript：控制台问候",
+      "language": "JavaScript",
+      "difficulty": "入门",
+      "order": 5,
+      "reference": "js/hello.js",
+      "stub": "exercises/js-hello/stub.js",
+      "test": "exercises/test_js_hello.py",
+      "answer_markers": ["Hello, JavaScript!"]
+    },
+    {
+      "id": "js-base-converter",
+      "title": "JavaScript：任意进制转换器",
+      "language": "JavaScript",
+      "difficulty": "进阶",
+      "order": 6,
+      "reference": "js/base_converter.js",
+      "stub": "exercises/js-base-converter/stub.js",
+      "test": "exercises/test_js_base_converter.py",
+      "answer_markers": ["BigInt\\s*\\(", "\\b0n\\b", "DIGITS\\s*="]
+    },
+    {
+      "id": "python-hello",
+      "title": "Python：函数入口与问候",
+      "language": "Python",
+      "difficulty": "入门",
+      "order": 7,
+      "reference": "python/hello.py",
+      "stub": "exercises/python-hello/stub.py",
+      "test": "exercises/test_python_hello.py",
+      "answer_markers": ["Hello, project!"]
+    },
+    {
+      "id": "python-base-converter",
+      "title": "Python：任意进制转换器",
+      "language": "Python",
+      "difficulty": "进阶",
+      "order": 8,
+      "reference": "python/base_converter.py",
+      "stub": "exercises/python-base-converter/stub.py",
+      "test": "exercises/test_python_base_converter.py",
+      "answer_markers": [
+        "from\\s+fractions\\s+import",
+        "DIGITS\\s*=",
+        "while\\s+n\\s*>\\s*0"
+      ]
+    }
+  ]
+}

@@ -5,12 +5,96 @@
   <img src="https://img.shields.io/badge/C%2B%2B-g%2B%2B-00599C" alt="C++" />
   <img src="https://img.shields.io/badge/JavaScript-node.js-F7DF1E" alt="JavaScript" />
   <img src="https://img.shields.io/badge/Python-3-3776AB" alt="Python" />
-  <img src="https://img.shields.io/badge/tests-147%20cases-brightgreen" alt="147 个内置测试用例" />
+  <img src="https://img.shields.io/badge/core__tests-147%20cases-brightgreen" alt="147 个原有核心断言" />
+  <img src="https://img.shields.io/badge/exercises-8%2F8-brightgreen" alt="8 个现有练习均已覆盖四件套" />
+  <img src="https://img.shields.io/badge/learning__tests-63%20tests-brightgreen" alt="63 个学习者合约与工具体系测试" />
   <img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen" alt="CI 自动编译校验" />
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
 </p>
 
 面向初学者的多语言编程练习仓库。每个目录是一类语言的入门示例，覆盖最基础的输入输出、控制流、字符处理与算法小练习。
+
+## 学习者快速上手
+
+现有 **8 个练习源文件全部有独立题面、三级提示、stub 和逐题测试（8/8）**。`benchmark/` 与 `starter-template/` 是基准和项目骨架，不计入练习数；学习者只修改 `exercises/<id>/stub.*`，原目录中的参考实现保持不动。
+
+### 1. 选题并阅读题面
+
+在仓库根目录运行（Windows 与类 Unix 均使用 `python`）：
+
+```bash
+python run_exercise.py --list
+```
+
+| 练习 ID | 语言 | 难度 | 题面 |
+| --- | --- | --- | --- |
+| `c-hello` | C | 入门 | [问候程序](exercises/c-hello/README.md) |
+| `c-char-counter` | C | 基础 | [字符分类统计](exercises/c-char-counter/README.md) |
+| `cpp-hello` | C++ | 入门 | [流式输出](exercises/cpp-hello/README.md) |
+| `cpp-base-converter` | C++ | 进阶 | [任意进制转换](exercises/cpp-base-converter/README.md) |
+| `js-hello` | JavaScript | 入门 | [控制台问候](exercises/js-hello/README.md) |
+| `js-base-converter` | JavaScript | 进阶 | [任意进制转换](exercises/js-base-converter/README.md) |
+| `python-hello` | Python | 入门 | [函数入口与问候](exercises/python-hello/README.md) |
+| `python-base-converter` | Python | 进阶 | [任意进制转换](exercises/python-base-converter/README.md) |
+
+题面明确给出输入输出、示例、约束与考察点。C/C++ 练习需要 `gcc`/`g++`，JavaScript 练习需要 `node`；所有测试工具只使用 Python 标准库，无需安装额外测试包。
+
+### 2. 在 stub 中完成实现
+
+以 `python-hello` 为例，编辑 `exercises/python-hello/stub.py`，根据函数文档字符串和 `TODO` 补全代码。每题都有独立学习者目录：
+
+```text
+exercises/
+├── manifest.json                  # 题目索引与答案目录映射
+├── c-hello/
+│   ├── README.md                  # 完整题面
+│   ├── hints.md                   # 三个独立折叠提示，逐级展开
+│   └── stub.c                     # 学习者起步骨架
+├── test_c_hello.py                # 单题合约测试
+└── ...                            # 其余七题同构
+```
+
+### 3. 运行单题或全部测试
+
+```bash
+python run_exercise.py python-hello                  # 推荐：统一入口运行单题
+python -m unittest exercises.test_python_hello -v    # 等价的独立测试文件入口
+python run_exercise.py --all                         # 运行全部学习者 stub
+```
+
+测试默认指向学习者 stub；尚未实现时失败是正常现象。C/C++ 测试会编译到临时目录，不会污染仓库。维护者可用 `python run_exercise.py --all --reference` 验证测试与参考实现一致，该模式不用于学习者进度标记。
+
+### 4. 卡住时逐级查看提示
+
+打开对应题目的 `hints.md`，先展开“第 1 级：思路方向”，再按需查看“第 2 级：算法/实现要点”和“第 3 级：伪代码”。三级提示分离折叠，不会一打开就展示参考实现。
+
+### 5. 记录完成并查看进度
+
+```bash
+python progress.py --mark python-hello  # 自动重跑该题，通过后才记录 UTC 时间
+python progress.py --status            # 查看 8 题状态与完成数
+python progress.py --unmark python-hello
+```
+
+进度保存在本地 `.exercise-progress.json`（已加入 `.gitignore`），同时保留首次与最近通过时间；损坏的进度文件会报错，不会被静默覆盖。
+
+### 目录与校验入口
+
+```text
+run_exercise.py         # 单题/多题/全部测试 runner
+progress.py             # 本地进度 CLI
+validate_exercises.py   # 四件套、三级提示与 stub 留白校验
+tests/                  # runner、进度、清单和校验器自检测试
+c/ cpp/ js/ python/     # 原参考实现，不是学习者工作区
+```
+
+维护者执行以下三项即可检查学习体系；CI 也会执行相同命令：
+
+```bash
+python validate_exercises.py
+python run_exercise.py --all --reference
+python -m unittest discover -s tests -v
+```
 
 本仓库先后于 2026-08-22 与 2026-08-29 合并了三个仓库：
 - **programming-exercises**（原仓库）
@@ -51,12 +135,12 @@ flowchart LR
 
 ```bash
 # 三语用法一致
-python3 python/base_converter.py 255 10 16     # -> FF
+python python/base_converter.py 255 10 16     # -> FF
 node    js/base_converter.js -123 10 2          # -> -1111011
 ./cpp/base_converter 10.5 10 16                 # -> A.8（先编译）
 
 # 内置测试（25+25+25 = 75 个断言）
-python3 python/base_converter.py --test
+python python/base_converter.py --test
 node    js/base_converter.js --test
 ./cpp/base_converter --test
 ```
@@ -68,8 +152,8 @@ node    js/base_converter.js --test
 - 转换成功 · `--test` 全部通过 → 退出码 `0`；`--test` 有失败 → 退出码 `1`
 
 ```bash
-python3 python/base_converter.py 255 10 99     # -> ERROR: Invalid base!（退出码 2）
-python3 python/base_converter.py 255 0x10 2    # -> ERROR: Invalid base!（不接受十六进制字面量）
+python python/base_converter.py 255 10 99     # -> ERROR: Invalid base!（退出码 2）
+python python/base_converter.py 255 0x10 2    # -> ERROR: Invalid base!（不接受十六进制字面量）
 node    js/base_converter.js 12G 16 10          # -> ERROR: Invalid input!（退出码 1）
 ./cpp/base_converter 255 16abc 2               # -> ERROR: Invalid base!（不接受尾部垃圾字符）
 ```
@@ -90,7 +174,7 @@ node    js/base_converter.js 12G 16 10          # -> ERROR: Invalid input!（退
 
 ```bash
 g++ -O2 -std=c++11 -Wall -Wextra benchmark/benchmark.cpp -o benchmark_run && ./benchmark_run
-python3 benchmark/benchmark.py --test
+python benchmark/benchmark.py --test
 node    benchmark/benchmark.js
 ```
 
@@ -110,7 +194,7 @@ flowchart LR
         J1["hello.js<br/>控制台输出"]
         J2["base_converter.js<br/>2-36 进制转换（负数/小数）"]
     end
-    subgraph PY["Python（python3）"]
+    subgraph PY["Python（python）"]
         Y1["hello.py<br/>打印输出"]
         Y2["base_converter.py<br/>2-36 进制转换（负数/小数）"]
     end
@@ -156,8 +240,8 @@ node js/base_converter.js FF 16 10
 ### Python
 
 ```bash
-python3 python/hello.py
-python3 python/base_converter.py FF 16 10
+python python/hello.py
+python python/base_converter.py FF 16 10
 ```
 
 ### 项目骨架（starter-template）
@@ -176,11 +260,14 @@ python -m unittest discover -s tests -v   # 运行真实测试
 
 - C/C++ 示例使用 `gcc`/`g++` 编译（含 `-Wall -Wextra`）
 - JS 使用 `node --check` 语法检查
-- Python 使用 `python3 -m py_compile`
+- Python 使用 `python -m py_compile`
 - 三语进制转换器各运行 `--test`（75 个断言），并实测三语 CLI 错误语义一致：非法进制参数精确退出码为 2，空串/仅符号/仅小数点等非法数字精确退出码为 1；同时覆盖 `.5`、`5.` 等小数边界写法
 - `char_counter` 实测正常输入及 EOF：EOF/读取错误退出码为 1，且不访问未初始化缓冲区
 - `starter-template` 运行 `python -m unittest`（3 个真实断言）
 - `benchmark/` 三语算法基准各运行测试（69 个断言：18 个进制转换 + 5 个查找/排序断言 × 三语，任一失败退出码非 0）
+- `validate_exercises.py` 检查 8/8 题四件套、三级折叠提示、Python 文档字符串、源文件覆盖及 stub 答案片段启发式规则
+- `run_exercise.py --all --reference` 运行 24 个逐题合约测试（含多组边界子用例），逐一验证参考实现与题面一致
+- `tests/` 运行 39 个工具体系自检测试，覆盖 runner 参数、进度持久化、损坏文件、stub 可编译性和校验器变异场景；合计新增 63 个 `unittest` 测试
 
 ## 历史仓库
 
