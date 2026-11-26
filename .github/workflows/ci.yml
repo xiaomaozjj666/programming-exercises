@@ -119,7 +119,13 @@ jobs:
           agree 0.1 .5 10 2
           agree 101 5. 10 2
           agree -0.1 -.5 10 2
-          echo "CLI semantics: exact status/output and decimal boundaries OK"
+          # 循环小数与极小数：三语必须逐字一致，浮点实现会在此漂移
+          agree 0.000110011001100 0.1 10 2
+          agree -0.000110011001100 -0.1 10 2
+          agree 0.002200220022002 0.1 10 3
+          agree 0.000000000000000 0.0000000000001 10 2
+          agree 0.0000000000001 0.0000000000001 10 10
+          echo "CLI semantics: exact status/output, decimal boundaries and precision cases OK"
 
       - name: C input EOF handling
         run: |
@@ -129,19 +135,26 @@ jobs:
           [ "$(printf 'Hello 123\n' | "$RUNNER_TEMP/c_char")" = "1 4 1 3 0" ]
           echo "C char counter: EOF rejected and normal input preserved"
 
-      - name: Algorithm benchmark (compile + tests)
+      - name: Algorithm benchmark (compile + structured results)
         run: |
-          g++ -O2 -std=c++11 -Wall -Wextra benchmark/benchmark.cpp -o "$RUNNER_TEMP/benchmark"
-          "$RUNNER_TEMP/benchmark" > "$RUNNER_TEMP/cpp_bench.txt"
-          if grep -q FAIL "$RUNNER_TEMP/cpp_bench.txt"; then cat "$RUNNER_TEMP/cpp_bench.txt"; exit 1; fi
-          n=$(grep -c PASS "$RUNNER_TEMP/cpp_bench.txt")
-          echo "C++ benchmark PASS count: $n"
-          [ "$n" -ge 23 ] || { echo "expected >=23 PASS, got $n"; exit 1; }
-          python benchmark/benchmark.py --test | tee "$RUNNER_TEMP/py_bench.txt"
-          if grep -q FAIL "$RUNNER_TEMP/py_bench.txt"; then exit 1; fi
-          node benchmark/benchmark.js | tee "$RUNNER_TEMP/js_bench.txt"
-          if grep -q FAIL "$RUNNER_TEMP/js_bench.txt"; then exit 1; fi
-          p=$(grep -c PASS "$RUNNER_TEMP/py_bench.txt")
-          j=$(grep -c PASS "$RUNNER_TEMP/js_bench.txt")
-          echo "Python benchmark PASS count: $p / JS: $j"
-          [ "$p" -ge 23 ] && [ "$j" -ge 23 ] || { echo "expected >=23 PASS each, got py=$p js=$j"; exit 1; }
+          g++ -O2 -std=c++17 -Wall -Wextra benchmark/benchmark.cpp -o "$RUNNER_TEMP/benchmark"
+          # 判定只看测试运行器退出码与 --json 结构化报告，不再统计输出文本里的 PASS/FAIL，
+          # 因此改提示措辞、调整大小写都不会影响结论。
+          set +e
+          "$RUNNER_TEMP/benchmark" --json "$RUNNER_TEMP/bench_cpp.json"
+          cpp_status=$?
+          python benchmark/benchmark.py --test --json "$RUNNER_TEMP/bench_py.json"
+          py_status=$?
+          node benchmark/benchmark.js --json "$RUNNER_TEMP/bench_js.json"
+          js_status=$?
+          set -e
+          python benchmark/check_reports.py \
+            "$RUNNER_TEMP/bench_cpp.json" \
+            "$RUNNER_TEMP/bench_py.json" \
+            "$RUNNER_TEMP/bench_js.json"
+          echo "Benchmark exit codes: cpp=$cpp_status py=$py_status js=$js_status"
+          if [ "$cpp_status" -ne 0 ] || [ "$py_status" -ne 0 ] || [ "$js_status" -ne 0 ]; then
+            echo "Benchmark exited non-zero" >&2
+            exit 1
+          fi
+          echo "Benchmark: exit codes and structured results agree"

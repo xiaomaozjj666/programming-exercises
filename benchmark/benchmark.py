@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """进制转换与算法复杂度基准测试"""
-import time, random, sys, argparse
+import time, random, sys, argparse, json
 
 DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -71,14 +71,31 @@ def bubble_sort(arr):
     return a
 
 FAILURES = 0
+CHECKS = 0
+FAILURE_LABELS = []
 
 def test_conv(name, got, expected):
-    global FAILURES
+    global FAILURES, CHECKS
+    CHECKS += 1
     ok = got == expected
-    if not ok: FAILURES += 1
+    if not ok:
+        FAILURES += 1
+        FAILURE_LABELS.append(name)
     print(f"  {name}: {got} (expected {expected}) {'PASS' if ok else 'FAIL'}")
 
-def run_tests():
+def write_report(path):
+    """写出结构化结果：total/passed/failed 与失败标签，CI 只读该文件与退出码。"""
+    report = {
+        "language": "py",
+        "total": CHECKS,
+        "passed": CHECKS - FAILURES,
+        "failed": FAILURES,
+        "failures": FAILURE_LABELS,
+    }
+    with open(path, "w", encoding="utf-8") as report_file:
+        json.dump(report, report_file)
+
+def run_tests(json_path=None):
     print("=== 进制转换测试 ===\n")
     print("Decimal to Binary:")
     for n, e in [(0,"0"),(1,"1"),(10,"1010"),(255,"11111111")]:
@@ -117,6 +134,8 @@ def run_tests():
     print(f"BubbleSort O(n^2):   {(t1-t0)*1000:.4f}ms (n=1000)")
 
     print("\nBinarySearch > LinearSearch > BubbleSort 的时间复杂度对比.")
+    if json_path:
+        write_report(json_path)
     if FAILURES:
         print(f"\n共 {FAILURES} 项 FAIL")
         sys.exit(1)
@@ -142,6 +161,7 @@ def run_convert(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description="进制转换与算法复杂度基准测试")
     p.add_argument("--test", action="store_true", help="运行全部测试")
+    p.add_argument("--json", metavar="PATH", help="把结构化结果写入指定 JSON 文件")
     p.add_argument("--convert", action="store_true", help="转换模式")
     p.add_argument("--number", help="输入数字")
     p.add_argument("--from-base", type=int, help="源进制 (2-36)")
@@ -150,4 +170,4 @@ if __name__ == "__main__":
     if args.convert:
         run_convert(args)
     else:
-        run_tests()
+        run_tests(json_path=args.json)

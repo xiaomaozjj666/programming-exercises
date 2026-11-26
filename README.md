@@ -5,7 +5,7 @@
   <img src="https://img.shields.io/badge/C%2B%2B-g%2B%2B-00599C" alt="C++" />
   <img src="https://img.shields.io/badge/JavaScript-node.js-F7DF1E" alt="JavaScript" />
   <img src="https://img.shields.io/badge/Python-3-3776AB" alt="Python" />
-  <img src="https://img.shields.io/badge/core__tests-147%20cases-brightgreen" alt="147 个原有核心断言" />
+  <img src="https://img.shields.io/badge/core__tests-162%20cases-brightgreen" alt="162 个原有核心断言" />
   <img src="https://img.shields.io/badge/exercises-8%2F8-brightgreen" alt="8 个现有练习均已覆盖四件套" />
   <img src="https://img.shields.io/badge/learning__tests-63%20tests-brightgreen" alt="63 个学习者合约与工具体系测试" />
   <img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen" alt="CI 自动编译校验" />
@@ -131,7 +131,7 @@ flowchart LR
 | --- | --- | --- |
 | Python | [`python/base_converter.py`](python/base_converter.py) | `int` 任意精度整数 + `Fraction` 精确小数 |
 | JavaScript | [`js/base_converter.js`](js/base_converter.js) | `BigInt` 整数（避免 2^53 丢失）+ 有理数小数 |
-| C++ | [`cpp/base_converter.cpp`](cpp/base_converter.cpp) | `long long` 整数 + `double` 小数（教学示例） |
+| C++ | [`cpp/base_converter.cpp`](cpp/base_converter.cpp) | `long long` 整数 + 分子/分母大整数精确小数 |
 
 ```bash
 # 三语用法一致
@@ -139,7 +139,7 @@ python python/base_converter.py 255 10 16     # -> FF
 node    js/base_converter.js -123 10 2          # -> -1111011
 ./cpp/base_converter 10.5 10 16                 # -> A.8（先编译）
 
-# 内置测试（25+25+25 = 75 个断言）
+# 内置测试（30+30+30 = 90 个断言，含循环小数与极小数）
 python python/base_converter.py --test
 node    js/base_converter.js --test
 ./cpp/base_converter --test
@@ -173,7 +173,7 @@ node    js/base_converter.js 12G 16 10          # -> ERROR: Invalid input!（退
 ![三语算法耗时实测图表](benchmark/benchmark.svg)
 
 ```bash
-g++ -O2 -std=c++11 -Wall -Wextra benchmark/benchmark.cpp -o benchmark_run && ./benchmark_run
+g++ -O2 -std=c++17 -Wall -Wextra benchmark/benchmark.cpp -o benchmark_run && ./benchmark_run
 python benchmark/benchmark.py --test
 node    benchmark/benchmark.js
 ```
@@ -261,10 +261,10 @@ python -m unittest discover -s tests -v   # 运行真实测试
 - C/C++ 示例使用 `gcc`/`g++` 编译（含 `-Wall -Wextra`）
 - JS 使用 `node --check` 语法检查
 - Python 使用 `python -m py_compile`
-- 三语进制转换器各运行 `--test`（75 个断言），并实测三语 CLI 错误语义一致：非法进制参数精确退出码为 2，空串/仅符号/仅小数点等非法数字精确退出码为 1；同时覆盖 `.5`、`5.` 等小数边界写法
+- 三语进制转换器各运行 `--test`（90 个断言），并实测三语 CLI 错误语义一致：非法进制参数精确退出码为 2，空串/仅符号/仅小数点等非法数字精确退出码为 1；同时覆盖 `.5`、`5.` 等小数边界写法与循环小数、极小数的逐字一致输出
 - `char_counter` 实测正常输入及 EOF：EOF/读取错误退出码为 1，且不访问未初始化缓冲区
 - `starter-template` 运行 `python -m unittest`（3 个真实断言）
-- `benchmark/` 三语算法基准各运行测试（69 个断言：18 个进制转换 + 5 个查找/排序断言 × 三语，任一失败退出码非 0）
+- `benchmark/` 三语算法基准各运行测试（69 个断言：18 个进制转换 + 5 个查找/排序断言 × 三语），判定只看各语言退出码与 `--json` 结构化报告（`benchmark/check_reports.py` 校验 total/passed/failed），改输出措辞不影响结论
 - `validate_exercises.py` 检查 8/8 题四件套、三级折叠提示、Python 文档字符串、源文件覆盖及 stub 答案片段启发式规则
 - `run_exercise.py --all --reference` 运行 24 个逐题合约测试（含多组边界子用例），逐一验证参考实现与题面一致
 - `tests/` 运行 39 个工具体系自检测试，覆盖 runner 参数、进度持久化、损坏文件、stub 可编译性和校验器变异场景；合计新增 63 个 `unittest` 测试

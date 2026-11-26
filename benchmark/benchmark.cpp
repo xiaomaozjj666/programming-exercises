@@ -287,21 +287,58 @@ std::vector<int> bubbleSort(std::vector<int> arr) {
 
 // ==================== Test Cases ====================
 
-// 失败计数：与 Python/JS 版一致，任何断言失败都让进程以非零码退出
+// 失败计数与断言总数：与 Python/JS 版一致，任何断言失败都让进程以非零码退出，
+// 同时可用 --json <path> 输出结构化报告供 CI 判定（不依赖输出文本措辞）。
+static int g_checks = 0;
 static int g_failures = 0;
+static std::vector<std::string> g_failureLabels;
 
 void checkResult(const std::string& label, const std::string& got, const std::string& expected) {
+    ++g_checks;
     bool passed = (got == expected);
-    if (!passed) ++g_failures;
+    if (!passed) {
+        ++g_failures;
+        g_failureLabels.push_back(label);
+    }
     std::cout << "  " << label << ": " << got << " (expected " << expected << ") "
               << (passed ? "PASS" : "FAIL") << std::endl;
 }
 
 void checkResult(const std::string& label, double got, double expected) {
+    ++g_checks;
     bool passed = (got == expected);
-    if (!passed) ++g_failures;
+    if (!passed) {
+        ++g_failures;
+        g_failureLabels.push_back(label);
+    }
     std::cout << "  " << label << ": " << got << " (expected " << expected << ") "
               << (passed ? "PASS" : "FAIL") << std::endl;
+}
+
+/** 把报告字段转义为 JSON 字符串内容（标签由本文件控制，只需处理引号与反斜杠）。 */
+static std::string jsonEscape(const std::string& text) {
+    std::string out;
+    for (char c : text) {
+        if (c == '"' || c == '\\') out += '\\';
+        out += c;
+    }
+    return out;
+}
+
+/** 写出结构化结果：total/passed/failed 与失败标签，CI 只读该文件与退出码。 */
+static bool writeReport(const std::string& path, const std::string& language) {
+    std::ofstream out(path, std::ios::binary);
+    if (!out) return false;
+    out << "{\"language\":\"" << jsonEscape(language) << "\""
+        << ",\"total\":" << g_checks
+        << ",\"passed\":" << (g_checks - g_failures)
+        << ",\"failed\":" << g_failures << ",\"failures\":[";
+    for (size_t i = 0; i < g_failureLabels.size(); ++i) {
+        if (i != 0) out << ',';
+        out << '"' << jsonEscape(g_failureLabels[i]) << '"';
+    }
+    out << "]}\n";
+    return static_cast<bool>(out);
 }
 
 /**
@@ -546,8 +583,16 @@ void testArbitraryBaseConversion() {
     std::cout << "   - Combines the time complexity of baseToDecimal and decimalToBase" << std::endl;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    std::string reportPath;
+    for (int i = 1; i < argc; ++i) {
+        if (std::string(argv[i]) == "--json" && i + 1 < argc) reportPath = argv[++i];
+    }
     runTests();
-    // 与 Python/JS 版一致：任何断言失败都以非零码退出（CI 依赖退出码与 FAIL 计数）
+    if (!reportPath.empty() && !writeReport(reportPath, "cpp")) {
+        std::cerr << "无法写入 JSON 报告：" << reportPath << std::endl;
+        return 2;
+    }
+    // 与 Python/JS 版一致：任何断言失败都以非零码退出（CI 依赖退出码与报告）
     return g_failures > 0 ? 1 : 0;
 }

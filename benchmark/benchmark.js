@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /* 进制转换与算法复杂度基准测试 */
+const fs = require("fs");
 const DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 function decimalToBase(n, base) {
@@ -68,13 +69,31 @@ function bubbleSort(arr) {
 }
 
 let failures = 0;
+let checks = 0;
+const failureLabels = [];
 function test(name, got, expected) {
+  checks++;
   const ok = got === expected;
-  if (!ok) failures++;
+  if (!ok) {
+    failures++;
+    failureLabels.push(name);
+  }
   console.log(`  ${name}: ${got} (expected ${expected}) ${ok ? "PASS" : "FAIL"}`);
 }
 
-function runTests() {
+/** 写出结构化结果：total/passed/failed 与失败标签，CI 只读该文件与退出码。 */
+function writeReport(path) {
+  const report = {
+    language: "js",
+    total: checks,
+    passed: checks - failures,
+    failed: failures,
+    failures: failureLabels,
+  };
+  fs.writeFileSync(path, JSON.stringify(report) + "\n");
+}
+
+function runTests(reportPath) {
   console.log("=== 进制转换测试 ===\n");
   console.log("Decimal to Binary:");
   for (const [n, e] of [[0,"0"],[1,"1"],[10,"1010"],[255,"11111111"]]) test(`dec ${n} -> bin`, decimalToBinary(n), e);
@@ -108,13 +127,17 @@ function runTests() {
   t0 = performance.now(); bubbleSort(small); t1 = performance.now();
   console.log(`BubbleSort O(n^2):   ${(t1-t0).toFixed(4)}ms (n=1000)`);
 
+  if (reportPath) writeReport(reportPath);
   if (failures > 0) {
     console.log(`\n共 ${failures} 项 FAIL`);
     process.exit(1);
   }
 }
 
-const mode = process.argv[2];
+const argv = process.argv.slice(2);
+const mode = argv[0];
+const jsonIndex = argv.indexOf("--json");
+const reportPath = jsonIndex !== -1 ? argv[jsonIndex + 1] : null;
 if (mode === "--convert") {
   const num = process.argv[3];
   // 进制参数只接受纯数字串：parseInt("16abc", 10) 会静默当 16 用
@@ -131,5 +154,5 @@ if (mode === "--convert") {
     console.log(toB === 10 ? dec : decimalToBase(dec, toB));
   } catch(e) { console.error("Error:", e.message); process.exit(1); }
 } else {
-  runTests();
+  runTests(reportPath);
 }
