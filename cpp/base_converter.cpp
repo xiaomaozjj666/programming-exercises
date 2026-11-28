@@ -316,19 +316,19 @@ int main(int argc, char* argv[]) {
 
     // 交互模式
     string num;
-    int srcBase, dstBase;
+    int srcBase = 0, dstBase = 0;
     cout << "========== Any Base to Any Base Converter ==========" << endl;
     cout << "Enter number: ";
-    cin >> num;
+    if (!(cin >> num)) {
+        return 1;
+    }
     cout << "Enter source base (2-36): ";
-    cin >> srcBase;
-    if (srcBase < 2 || srcBase > 36) {
+    if (!(cin >> srcBase) || srcBase < 2 || srcBase > 36) {
         cout << "ERROR: Invalid base!" << endl;
         return 2;
     }
     cout << "Enter target base (2-36): ";
-    cin >> dstBase;
-    if (dstBase < 2 || dstBase > 36) {
+    if (!(cin >> dstBase) || dstBase < 2 || dstBase > 36) {
         cout << "ERROR: Invalid base!" << endl;
         return 2;
     }

@@ -14,6 +14,9 @@ class CCharCounterTest(unittest.TestCase):
     def test_readme_example(self):
         assert_process(self, self.exercise, stdin="Hello 123\n", stdout="1 4 1 3 0\n")
 
+    def test_crlf_line_ending_matches_lf(self):
+        assert_process(self, self.exercise, stdin="Hello 123\r\n", stdout="1 4 1 3 0\n")
+
     def test_all_five_categories_and_tab(self):
         assert_process(self, self.exercise, stdin="Ab \t9!?\n", stdout="1 1 2 1 2\n")
 

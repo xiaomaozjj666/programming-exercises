@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accentBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="470" rx="14" fill="url(#bgGrad)"/>
+  <rect x="1" y="1" width="958" height="468" rx="13" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="42" font-size="20" font-weight="bold" fill="#f8fafc">programming-exercises · 八题四件套学习闭环与三语一致架构</text>
+  <text x="36" y="64" font-size="12.5" fill="#94a3b8">C / C++17 / JavaScript / Python 3 · 纯标准库测试脚手架 · 162 核心断言 + 65 学习体系测试</text>
+
+  <!-- Step 1..5 Flow Row -->
+  <g transform="translate(36, 86)">
+    <rect x="0" y="0" width="164" height="84" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="14" y="24" font-size="11" font-weight="bold" fill="#38bdf8">STEP 1 · 选题</text>
+    <text x="14" y="46" font-size="13.5" font-weight="bold" fill="#f8fafc">阅读题面</text>
+    <text x="14" y="67" font-size="11" fill="#cbd5e1" font-family="Consolas,monospace">run_exercise --list</text>
+
+    <path d="M168 42 L188 42" stroke="#64748b" stroke-width="2" marker-end="none"/>
+    <polygon points="186,37 195,42 186,47" fill="#64748b"/>
+
+    <rect x="198" y="0" width="164" height="84" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
+    <text x="212" y="24" font-size="11" font-weight="bold" fill="#818cf8">STEP 2 · 编码</text>
+    <text x="212" y="46" font-size="13.5" font-weight="bold" fill="#f8fafc">补全 stub 起步代码</text>
+    <text x="212" y="67" font-size="11" fill="#cbd5e1" font-family="Consolas,monospace">exercises/&lt;id&gt;/stub.*</text>
+
+    <path d="M366 42 L386 42" stroke="#64748b" stroke-width="2"/>
+    <polygon points="384,37 393,42 384,47" fill="#64748b"/>
+
+    <rect x="396" y="0" width="164" height="84" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="410" y="24" font-size="11" font-weight="bold" fill="#fbbf24">STEP 3 · 提示</text>
+    <text x="410" y="46" font-size="13.5" font-weight="bold" fill="#f8fafc">三级渐进折叠提示</text>
+    <text x="410" y="67" font-size="11" fill="#cbd5e1" font-family="Consolas,monospace">思路 → 要点 → 伪代码</text>
+
+    <path d="M564 42 L584 42" stroke="#64748b" stroke-width="2"/>
+    <polygon points="582,37 591,42 582,47" fill="#64748b"/>
+
+    <rect x="594" y="0" width="164" height="84" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="608" y="24" font-size="11" font-weight="bold" fill="#4ade80">STEP 4 · 验题</text>
+    <text x="608" y="46" font-size="13.5" font-weight="bold" fill="#f8fafc">运行逐题合约测试</text>
+    <text x="608" y="67" font-size="11" fill="#cbd5e1" font-family="Consolas,monospace">run_exercise &lt;id&gt;</text>
+
+    <path d="M762 42 L782 42" stroke="#64748b" stroke-width="2"/>
+    <polygon points="780,37 789,42 780,47" fill="#64748b"/>
+
+    <rect x="792" y="0" width="96" height="84" rx="10" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="804" y="24" font-size="11" font-weight="bold" fill="#86efac">STEP 5</text>
+    <text x="804" y="46" font-size="13.5" font-weight="bold" fill="#f8fafc">记录进度</text>
+    <text x="804" y="67" font-size="10.5" fill="#bbf7d0" font-family="Consolas,monospace">progress.py</text>
+  </g>
+
+  <!-- Left Card: 8/8 Exercises Matrix -->
+  <g transform="translate(36, 192)">
+    <rect x="0" y="0" width="526" height="248" rx="10" fill="#0b1220" stroke="#334155" stroke-width="1.2"/>
+    <text x="18" y="28" font-size="14" font-weight="bold" fill="#e2e8f0">8/8 练习覆盖矩阵（每题均配 README + 三级 hints + stub + 独立测试）</text>
+    <line x1="18" y1="40" x2="508" y2="40" stroke="#1e293b" stroke-width="1"/>
+
+    <!-- Column headers -->
+    <text x="20" y="60" font-size="11.5" font-weight="bold" fill="#64748b">练习 ID</text>
+    <text x="195" y="60" font-size="11.5" font-weight="bold" fill="#64748b">语言</text>
+    <text x="275" y="60" font-size="11.5" font-weight="bold" fill="#64748b">难度</text>
+    <text x="345" y="60" font-size="11.5" font-weight="bold" fill="#64748b">核心考察点</text>
+
+    <!-- Rows -->
+    <g font-size="12" fill="#e2e8f0">
+      <text x="20" y="84" font-family="Consolas,monospace" fill="#93c5fd">c-hello</text>
+      <text x="195" y="84">C11</text>
+      <rect x="272" y="71" width="44" height="18" rx="9" fill="#1e3a5f"/><text x="282" y="84" font-size="11" fill="#7dd3fc">入门</text>
+      <text x="345" y="84" fill="#cbd5e1">标准输出与退出码</text>
+
+      <text x="20" y="106" font-family="Consolas,monospace" fill="#93c5fd">c-char-counter</text>
+      <text x="195" y="106">C11</text>
+      <rect x="272" y="93" width="44" height="18" rx="9" fill="#1e3a8a"/><text x="282" y="106" font-size="11" fill="#93c5fd">基础</text>
+      <text x="345" y="106" fill="#cbd5e1">fgets / CRLF 兼容 / ctype</text>
+
+      <text x="20" y="128" font-family="Consolas,monospace" fill="#c4b5fd">cpp-hello</text>
+      <text x="195" y="128">C++17</text>
+      <rect x="272" y="115" width="44" height="18" rx="9" fill="#1e3a5f"/><text x="282" y="128" font-size="11" fill="#7dd3fc">入门</text>
+      <text x="345" y="128" fill="#cbd5e1">iostream 流式输出</text>
+
+      <text x="20" y="150" font-family="Consolas,monospace" fill="#c4b5fd">cpp-base-converter</text>
+      <text x="195" y="150">C++17</text>
+      <rect x="272" y="137" width="44" height="18" rx="9" fill="#4c1d95"/><text x="282" y="150" font-size="11" fill="#ddd6fe">进阶</text>
+      <text x="345" y="150" fill="#cbd5e1">2-36 进制 + BigUint 精确小数</text>
+
+      <text x="20" y="172" font-family="Consolas,monospace" fill="#fde047">js-hello</text>
+      <text x="195" y="172">Node.js</text>
+      <rect x="272" y="159" width="44" height="18" rx="9" fill="#1e3a5f"/><text x="282" y="172" font-size="11" fill="#7dd3fc">入门</text>
+      <text x="345" y="172" fill="#cbd5e1">控制台入口与输出</text>
+
+      <text x="20" y="194" font-family="Consolas,monospace" fill="#fde047">js-base-converter</text>
+      <text x="195" y="194">Node.js</text>
+      <rect x="272" y="181" width="44" height="18" rx="9" fill="#4c1d95"/><text x="282" y="194" font-size="11" fill="#ddd6fe">进阶</text>
+      <text x="345" y="194" fill="#cbd5e1">BigInt 整数 + 有理数小数</text>
+
+      <text x="20" y="216" font-family="Consolas,monospace" fill="#6ee7b7">python-hello</text>
+      <text x="195" y="216">Python 3</text>
+      <rect x="272" y="203" width="44" height="18" rx="9" fill="#1e3a5f"/><text x="282" y="216" font-size="11" fill="#7dd3fc">入门</text>
+      <text x="345" y="216" fill="#cbd5e1">main() 导出与导入无副作用</text>
+
+      <text x="20" y="238" font-family="Consolas,monospace" fill="#6ee7b7">python-base-converter</text>
+      <text x="195" y="238">Python 3</text>
+      <rect x="272" y="225" width="44" height="18" rx="9" fill="#4c1d95"/><text x="282" y="238" font-size="11" fill="#ddd6fe">进阶</text>
+      <text x="345" y="238" fill="#cbd5e1">任意精度 int + Fraction 小数</text>
+    </g>
+  </g>
+
+  <!-- Right Card: Real Terminal Preview -->
+  <g transform="translate(580, 192)">
+    <rect x="0" y="0" width="344" height="248" rx="10" fill="#020617" stroke="#334155" stroke-width="1.2"/>
+    <circle cx="18" cy="18" r="5" fill="#ef4444"/>
+    <circle cx="34" cy="18" r="5" fill="#f59e0b"/>
+    <circle cx="50" cy="18" r="5" fill="#22c55e"/>
+    <text x="72" y="22" font-size="11" fill="#64748b" font-family="Consolas,monospace">terminal — 校验与进度闭环</text>
+    <line x1="0" y1="34" x2="344" y2="34" stroke="#1e293b" stroke-width="1"/>
+
+    <g font-family="Consolas,monospace" font-size="11.5">
+      <text x="14" y="56" fill="#38bdf8">$ python validate_exercises.py</text>
+      <text x="14" y="74" fill="#4ade80">练习体系校验通过：8/8 题四件套完整</text>
+
+      <text x="14" y="102" fill="#38bdf8">$ python run_exercise.py --all --reference</text>
+      <text x="14" y="120" fill="#cbd5e1">c-hello · c-char-counter · cpp-hello</text>
+      <text x="14" y="136" fill="#cbd5e1">cpp/js/python-base-converter ...</text>
+      <text x="14" y="154" fill="#4ade80">逐题测试汇总：通过 8/8 题</text>
+
+      <text x="14" y="182" fill="#38bdf8">$ python progress.py --status</text>
+      <text x="14" y="200" fill="#94a3b8">[x] c-hello        [x] python-hello</text>
+      <text x="14" y="216" fill="#94a3b8">[ ] c-char-counter [ ] js-base-converter</text>
+      <text x="14" y="234" fill="#fbbf24">CI 同步锁定：三语错误退出码 + 23 项基准断言</text>
+    </g>
+  </g>
+</svg>

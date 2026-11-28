@@ -11,7 +11,7 @@
 3. **C++ 的 `long long` 边界窄于另外两版。** 溢出守卫在 `cpp/base_converter.cpp:166`，超过 2^63-1 直接判 `ERROR: Invalid input!`；Python 与 JavaScript 仍能正常转换。这是有意保留的 C++ 限制（题面与 `exercises/test_cpp_base_converter.py:11-20` 都写明）；新增三语断言时只能用 2^53 量级的大整数。
 4. **`benchmark/` 的转换语义与转换器不是同一套。** `benchmark/benchmark.cpp:105-116` 对十进制输入单独接受科学计数法（`1e5` 可解析），Python 与 JavaScript 会把 `e` 当非法数位；`benchmark/benchmark.py:7-11` 只允许整数转出，而 JavaScript 版可以输出小数。README 中“三语一致”只针对转换器，基准目录不要照搬这个承诺。
 5. **CI 判定基准结果的方式。** `.github/workflows/ci.yml:138-161` 只看三语基准的退出码与 `--json` 结构化报告，由 `benchmark/check_reports.py` 校验 `language/total/passed/failed`；改输出措辞、大小写或日志行数都不会影响结论。新的约束是：增删基准断言必须同步 `benchmark/check_reports.py:15` 的 `EXPECTED_TOTAL = 23`（漏跑会因此变红），报告字段名三语必须同改。C++ 标准已统一为 `c++17`（`ci.yml:139`）。
-6. **`c/char_counter.c` 的输入处理是教学级简化。** `fgets` 返回值已检查（`c/char_counter.c:6-8`），EOF/读取错误退出 1 由 `ci.yml:130-136` 覆盖。剩余问题：101 字节定长缓冲会静默截断长行；`isspace` 会把 CRLF 中的 `\r` 计入空格（第 19 行），Windows 本地与 Linux CI 对同一行文本可能得到相差 1 的统计。C++ 交互模式（`cpp/base_converter.cpp:317-326`）不区分 EOF 与解析失败，一律按非法进制退出 2。
+6. **`c/char_counter.c` 的输入处理是教学级简化。** `fgets` 返回值已检查（`c/char_counter.c:6-8`），EOF/读取错误退出 1 由 `ci.yml:130-136` 覆盖；行尾同时止于 `\n` 与 `\r`（兼容 Windows CRLF 与 Linux LF），剩余已知简化为 101 字节定长缓冲会截断超长行。C++ 交互模式（`cpp/base_converter.cpp:317-335`）已显式初始化变量并校验 `cin >>` 返回值，EOF 退出 1、非法进制退出 2。
 
 ## 重点看
 

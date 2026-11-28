@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Python-3-3776AB" alt="Python" />
   <img src="https://img.shields.io/badge/core__tests-162%20cases-brightgreen" alt="162 个原有核心断言" />
   <img src="https://img.shields.io/badge/exercises-8%2F8-brightgreen" alt="8 个现有练习均已覆盖四件套" />
-  <img src="https://img.shields.io/badge/learning__tests-63%20tests-brightgreen" alt="63 个学习者合约与工具体系测试" />
+  <img src="https://img.shields.io/badge/learning__tests-65%20tests-brightgreen" alt="65 个学习者合约与工具体系测试" />
   <img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen" alt="CI 自动编译校验" />
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
 </p>
@@ -17,6 +17,8 @@
 ## 学习者快速上手
 
 现有 **8 个练习源文件全部有独立题面、三级提示、stub 和逐题测试（8/8）**。`benchmark/` 与 `starter-template/` 是基准和项目骨架，不计入练习数；学习者只修改 `exercises/<id>/stub.*`，原目录中的参考实现保持不动。
+
+![八题四件套学习闭环与练习覆盖矩阵](docs/learning-workflow.svg)
 
 ### 1. 选题并阅读题面
 

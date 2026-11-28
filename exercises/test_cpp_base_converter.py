@@ -19,6 +19,10 @@ class CppBaseConverterTest(BaseConverterContract, unittest.TestCase):
             returncode=1,
         )
 
+    def test_interactive_eof_exits_with_code_one(self):
+        result = self.exercise.run(stdin="")
+        self.assertEqual(result.returncode, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
