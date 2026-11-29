@@ -268,8 +268,8 @@ python -m unittest discover -s tests -v   # 运行真实测试
 - `starter-template` 运行 `python -m unittest`（3 个真实断言）
 - `benchmark/` 三语算法基准各运行测试（69 个断言：18 个进制转换 + 5 个查找/排序断言 × 三语），判定只看各语言退出码与 `--json` 结构化报告（`benchmark/check_reports.py` 校验 total/passed/failed），改输出措辞不影响结论
 - `validate_exercises.py` 检查 8/8 题四件套、三级折叠提示、Python 文档字符串、源文件覆盖及 stub 答案片段启发式规则
-- `run_exercise.py --all --reference` 运行 24 个逐题合约测试（含多组边界子用例），逐一验证参考实现与题面一致
-- `tests/` 运行 39 个工具体系自检测试，覆盖 runner 参数、进度持久化、损坏文件、stub 可编译性和校验器变异场景；合计新增 63 个 `unittest` 测试
+- `run_exercise.py --all --reference` 运行 26 个逐题合约测试（含多组边界子用例），逐一验证参考实现与题面一致
+- `tests/` 运行 39 个工具体系自检测试，覆盖 runner 参数、进度持久化、损坏文件、stub 可编译性和校验器变异场景；合计新增 65 个 `unittest` 测试
 
 ## 历史仓库
 
