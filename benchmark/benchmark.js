@@ -137,7 +137,14 @@ function runTests(reportPath) {
 const argv = process.argv.slice(2);
 const mode = argv[0];
 const jsonIndex = argv.indexOf("--json");
-const reportPath = jsonIndex !== -1 ? argv[jsonIndex + 1] : null;
+let reportPath = null;
+if (jsonIndex !== -1) {
+  if (jsonIndex + 1 >= argv.length || !argv[jsonIndex + 1]) {
+    console.error("错误：--json 需要指定输出文件路径");
+    process.exit(2);
+  }
+  reportPath = argv[jsonIndex + 1];
+}
 if (mode === "--convert") {
   const num = process.argv[3];
   // 进制参数只接受纯数字串：parseInt("16abc", 10) 会静默当 16 用
@@ -148,6 +155,7 @@ if (mode === "--convert") {
     return b;
   };
   try {
+    if (!num) throw new Error("missing number argument");
     const fromB = parseBase(process.argv[4] || "10");
     const toB = parseBase(process.argv[5] || "10");
     const dec = baseToDecimal(num, fromB);

@@ -315,12 +315,19 @@ void checkResult(const std::string& label, double got, double expected) {
               << (passed ? "PASS" : "FAIL") << std::endl;
 }
 
-/** 把报告字段转义为 JSON 字符串内容（标签由本文件控制，只需处理引号与反斜杠）。 */
+/** 把报告字段转义为 JSON 字符串内容（含控制字符，严格符合 RFC 8259）。 */
 static std::string jsonEscape(const std::string& text) {
     std::string out;
+    out.reserve(text.size());
     for (char c : text) {
-        if (c == '"' || c == '\\') out += '\\';
-        out += c;
+        switch (c) {
+            case '"': out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            default: out += c; break;
+        }
     }
     return out;
 }
@@ -586,7 +593,13 @@ void testArbitraryBaseConversion() {
 int main(int argc, char** argv) {
     std::string reportPath;
     for (int i = 1; i < argc; ++i) {
-        if (std::string(argv[i]) == "--json" && i + 1 < argc) reportPath = argv[++i];
+        if (std::string(argv[i]) == "--json") {
+            if (i + 1 >= argc || argv[i + 1][0] == '\0') {
+                std::cerr << "错误：--json 需要指定输出文件路径" << std::endl;
+                return 2;
+            }
+            reportPath = argv[++i];
+        }
     }
     runTests();
     if (!reportPath.empty() && !writeReport(reportPath, "cpp")) {

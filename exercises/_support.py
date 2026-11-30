@@ -69,6 +69,7 @@ class ExerciseRunner:
             check=False,
         )
         if completed.returncode != 0:
+            self.close()
             raise RuntimeError(
                 f"编译 {self.source} 失败（退出码 {completed.returncode}）：\n"
                 f"{completed.stdout}{completed.stderr}"
@@ -76,20 +77,30 @@ class ExerciseRunner:
         return [str(executable)]
 
     def run(
-        self, *args: str, stdin: str | None = None
+        self, *args: str, stdin: str | None = None, timeout: float = 10
     ) -> subprocess.CompletedProcess[str]:
         """以 UTF-8 捕获输出；每个进程都有超时，避免 stub 死循环卡住测试。"""
-        return subprocess.run(
-            [*self.command, *args],
-            cwd=ROOT,
-            input=stdin,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=10,
-            check=False,
-        )
+        env = os.environ.copy()
+        env["PYTHONUTF8"] = "1"
+        env["PYTHONIOENCODING"] = "utf-8"
+        try:
+            return subprocess.run(
+                [*self.command, *args],
+                cwd=ROOT,
+                env=env,
+                input=stdin,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(
+                f"练习 {self.exercise['id']} 运行超时（>{timeout}s），"
+                "请检查是否存在死循环或阻塞等待标准输入"
+            ) from exc
 
     def close(self) -> None:
         if self._temporary_directory is not None:
@@ -202,6 +213,9 @@ class BaseConverterContract:
             ("99", "10"),
             ("10", "1"),
             ("10", "37"),
+            # 2^32 + 10：防止 64 位平台上 strtol -> int 截断回绕成 10
+            ("4294967306", "10"),
+            ("10", "4294967306"),
         ]:
             with self.subTest(source=source, target=target):
                 assert_process(

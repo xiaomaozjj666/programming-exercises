@@ -78,6 +78,48 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertIn("通过 1/1 题", output.getvalue())
 
+    def test_duplicate_ids_are_deduplicated_preserving_order(self):
+        with mock.patch("run_exercise.run_exercises", return_value=[]) as run:
+            result = run_exercise.main(["cpp-hello", "c-hello", "cpp-hello"])
+        self.assertEqual(result, 0)
+        run.assert_called_once_with(["cpp-hello", "c-hello"], reference=False)
+
+    def test_list_includes_language_and_difficulty_columns(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            result = run_exercise.main(["--list"])
+        text = output.getvalue()
+        self.assertEqual(result, 0)
+        self.assertIn("语言", text)
+        self.assertIn("JavaScript", text)
+        self.assertIn("进阶", text)
+
+    def test_learner_failure_prints_hints_guidance_and_sets_utf8_env(self):
+        output = io.StringIO()
+        with (
+            mock.patch(
+                "run_exercise.subprocess.run",
+                return_value=subprocess.CompletedProcess([], 1),
+            ) as run,
+            redirect_stdout(output),
+        ):
+            failures = run_exercise.run_exercises(["c-hello"], reference=False)
+        self.assertEqual(failures, ["c-hello"])
+        env = run.call_args.kwargs["env"]
+        self.assertEqual(env["PYTHONUTF8"], "1")
+        self.assertEqual(env["PYTHONIOENCODING"], "utf-8")
+        self.assertIn("exercises/c-hello/hints.md", output.getvalue())
+
+    def test_keyboard_interrupt_exits_with_130(self):
+        errors = io.StringIO()
+        with (
+            mock.patch("run_exercise.run_exercises", side_effect=KeyboardInterrupt),
+            redirect_stderr(errors),
+        ):
+            result = run_exercise.main(["c-hello"])
+        self.assertEqual(result, 130)
+        self.assertIn("已中断", errors.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

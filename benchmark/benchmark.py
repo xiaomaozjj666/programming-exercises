@@ -140,8 +140,20 @@ def run_tests(json_path=None):
         print(f"\n共 {FAILURES} 项 FAIL")
         sys.exit(1)
 
+def _configure_utf8_stdio():
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def run_convert(args):
     try:
+        if args.number is None:
+            raise ValueError("需要 --number")
         if args.from_base is not None:
             # 显式判 None：--from-base 0 是非法值，不能当"未提供"静默忽略
             if not 2 <= args.from_base <= 36: raise ValueError("from-base must be 2-36")
@@ -159,6 +171,7 @@ def run_convert(args):
         print(f"Error: {e}", file=sys.stderr); sys.exit(1)
 
 if __name__ == "__main__":
+    _configure_utf8_stdio()
     p = argparse.ArgumentParser(description="进制转换与算法复杂度基准测试")
     p.add_argument("--test", action="store_true", help="运行全部测试")
     p.add_argument("--json", metavar="PATH", help="把结构化结果写入指定 JSON 文件")

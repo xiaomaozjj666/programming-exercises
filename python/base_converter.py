@@ -165,7 +165,18 @@ def _parse_base(s: str) -> int | None:
     return int(s)
 
 
+def _configure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main() -> int:
+    _configure_utf8_stdio()
     if len(sys.argv) == 2 and sys.argv[1] == "--test":
         return 0 if run_tests() else 1
     if len(sys.argv) != 4:

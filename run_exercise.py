@@ -9,13 +9,21 @@ import subprocess
 import sys
 from pathlib import Path
 
-from exercises.catalog import ROOT, CatalogError, get_exercise, load_catalog
+from exercises.catalog import (
+    ROOT,
+    CatalogError,
+    configure_utf8_stdio,
+    get_exercise,
+    load_catalog,
+)
 
 
 def run_exercises(exercise_ids: list[str], reference: bool = False) -> list[str]:
     """依次运行指定练习，返回失败 ID；每个测试进程仍输出完整断言详情。"""
     environment = os.environ.copy()
     environment["EXERCISE_MODE"] = "reference" if reference else "learner"
+    environment["PYTHONUTF8"] = "1"
+    environment["PYTHONIOENCODING"] = "utf-8"
     failures: list[str] = []
     for exercise_id in exercise_ids:
         exercise = get_exercise(exercise_id)
@@ -37,6 +45,10 @@ def run_exercises(exercise_ids: list[str], reference: bool = False) -> list[str]
     print(f"\n逐题测试汇总：通过 {total - len(failures)}/{total} 题")
     if failures:
         print("未通过：" + ", ".join(failures))
+        if not reference:
+            print(
+                f"提示：可查看 exercises/{failures[0]}/hints.md 逐级展开思路提示。"
+            )
     return failures
 
 
@@ -47,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--all", action="store_true", help="按清单顺序运行全部练习")
     parser.add_argument(
-        "--list", action="store_true", help="只列出练习与难度，不运行测试"
+        "--list", action="store_true", help="只列出练习、语言与难度，不运行测试"
     )
     parser.add_argument(
         "--reference",
@@ -58,6 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    configure_utf8_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
@@ -65,9 +78,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.list:
             if args.ids or args.all:
                 parser.error("--list 不能与 ID 或 --all 同时使用")
+            print(f"{'练习 ID':<22} {'语言':<10} {'难度':<4} 标题")
+            print("-" * 64)
             for exercise in exercises:
                 print(
-                    f"{exercise['id']:<24} {exercise.get('difficulty', '未标注'):<4} {exercise['title']}"
+                    f"{exercise['id']:<24} "
+                    f"{exercise.get('language', '-'):<12} "
+                    f"{exercise.get('difficulty', '未标注'):<4} "
+                    f"{exercise['title']}"
                 )
             print(f"共 {len(exercises)} 题")
             return 0
@@ -76,11 +94,16 @@ def main(argv: list[str] | None = None) -> int:
         if not args.all and not args.ids:
             parser.error("请提供练习 ID，或使用 --all；--list 可查看全部题目")
         exercise_ids = (
-            [exercise["id"] for exercise in exercises] if args.all else args.ids
+            [exercise["id"] for exercise in exercises]
+            if args.all
+            else list(dict.fromkeys(args.ids))
         )
         for exercise_id in exercise_ids:
             get_exercise(exercise_id)
         return 1 if run_exercises(exercise_ids, reference=args.reference) else 0
+    except KeyboardInterrupt:
+        print("\n已中断。", file=sys.stderr)
+        return 130
     except CatalogError as exc:
         print(f"错误：{exc}", file=sys.stderr)
         return 2

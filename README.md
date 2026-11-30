@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Python-3-3776AB" alt="Python" />
   <img src="https://img.shields.io/badge/core__tests-162%20cases-brightgreen" alt="162 个原有核心断言" />
   <img src="https://img.shields.io/badge/exercises-8%2F8-brightgreen" alt="8 个现有练习均已覆盖四件套" />
-  <img src="https://img.shields.io/badge/learning__tests-65%20tests-brightgreen" alt="65 个学习者合约与工具体系测试" />
+  <img src="https://img.shields.io/badge/learning__tests-86%20tests-brightgreen" alt="86 个学习者合约与工具体系测试" />
   <img src="https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen" alt="CI 自动编译校验" />
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
 </p>
@@ -269,7 +269,7 @@ python -m unittest discover -s tests -v   # 运行真实测试
 - `benchmark/` 三语算法基准各运行测试（69 个断言：18 个进制转换 + 5 个查找/排序断言 × 三语），判定只看各语言退出码与 `--json` 结构化报告（`benchmark/check_reports.py` 校验 total/passed/failed），改输出措辞不影响结论
 - `validate_exercises.py` 检查 8/8 题四件套、三级折叠提示、Python 文档字符串、源文件覆盖及 stub 答案片段启发式规则
 - `run_exercise.py --all --reference` 运行 26 个逐题合约测试（含多组边界子用例），逐一验证参考实现与题面一致
-- `tests/` 运行 39 个工具体系自检测试，覆盖 runner 参数、进度持久化、损坏文件、stub 可编译性和校验器变异场景；合计新增 65 个 `unittest` 测试
+- `tests/` 运行 60 个工具体系自检测试，覆盖 runner 参数、进度持久化、损坏文件、UTF-8 环境、基准报告校验、stub 可编译性和校验器变异场景；合计新增 86 个 `unittest` 测试
 
 ## 历史仓库
 

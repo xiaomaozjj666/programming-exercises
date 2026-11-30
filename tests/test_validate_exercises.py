@@ -107,6 +107,26 @@ class ValidateExercisesTest(unittest.TestCase):
         issues = self.issues_for("exercises/python-hello/stub.py", text)
         self.assertTrue(any("缺少文档字符串" in issue for issue in issues), issues)
 
+    def test_non_string_path_field_is_reported_without_crashing(self):
+        manifest_path = self.root / "exercises" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["exercises"][0]["stub"] = None
+        issues = self.issues_for(
+            "exercises/manifest.json", json.dumps(manifest, ensure_ascii=False)
+        )
+        self.assertTrue(any("非空相对路径字符串" in issue for issue in issues), issues)
+
+    def test_boolean_or_duplicate_order_is_detected(self):
+        manifest_path = self.root / "exercises" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["exercises"][0]["order"] = True
+        manifest["exercises"][2]["order"] = manifest["exercises"][1]["order"]
+        issues = self.issues_for(
+            "exercises/manifest.json", json.dumps(manifest, ensure_ascii=False)
+        )
+        self.assertTrue(any("order 必须是整数" in issue for issue in issues), issues)
+        self.assertTrue(any("order 重复" in issue for issue in issues), issues)
+
 
 if __name__ == "__main__":
     unittest.main()

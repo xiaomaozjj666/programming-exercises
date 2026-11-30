@@ -63,7 +63,18 @@ def check_report(path: Path) -> tuple[str | None, list[str]]:
     return language, issues
 
 
+def _configure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv: list[str]) -> int:
+    _configure_utf8_stdio()
     if not argv:
         print(
             "用法: python benchmark/check_reports.py <cpp.json> <py.json> <js.json>",

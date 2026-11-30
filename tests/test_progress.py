@@ -100,6 +100,57 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(result, 2)
         self.assertIn("错误", errors.getvalue())
 
+    def test_save_progress_creates_missing_parent_directory(self):
+        nested = self.path.parent / "nested" / "sub" / "progress.json"
+        record = progress.mark_completed("c-hello", nested, "2026-11-05T08:00:00Z")
+        self.assertTrue(nested.is_file())
+        self.assertEqual(
+            progress.load_progress(nested)["exercises"]["c-hello"], record
+        )
+
+    def test_boolean_version_and_blank_timestamps_are_rejected(self):
+        self.path.write_text(
+            json.dumps({"version": True, "exercises": {}}), encoding="utf-8"
+        )
+        with self.assertRaisesRegex(progress.ProgressError, "结构无效"):
+            progress.load_progress(self.path)
+
+        self.path.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "exercises": {
+                        "c-hello": {"first_passed_at": " ", "last_passed_at": "2026Z"}
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(progress.ProgressError, "缺少通过时间"):
+            progress.load_progress(self.path)
+
+    def test_cli_mark_fails_fast_on_corrupt_progress_before_running_tests(self):
+        self.path.write_text("{corrupt", encoding="utf-8")
+        errors = io.StringIO()
+        with (
+            mock.patch("progress.run_exercises") as run,
+            redirect_stderr(errors),
+        ):
+            result = progress.main(["--mark", "c-hello", "--file", str(self.path)])
+        self.assertEqual(result, 2)
+        run.assert_not_called()
+        self.assertIn("无法读取进度文件", errors.getvalue())
+
+    def test_status_shows_percentage_and_difficulty(self):
+        progress.mark_completed("c-hello", self.path, "2026-11-05T08:00:00Z")
+        progress.mark_completed("cpp-hello", self.path, "2026-11-05T08:30:00Z")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            progress.print_status(self.path)
+        text = output.getvalue()
+        self.assertIn("完成 2/8 题 (25%)", text)
+        self.assertIn("入门", text)
+
 
 if __name__ == "__main__":
     unittest.main()

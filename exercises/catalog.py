@@ -2,11 +2,24 @@
 
 from __future__ import annotations
 
+import difflib
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def configure_utf8_stdio() -> None:
+    """尽量将标准输出/错误设为 UTF-8，避免 Windows 默认代码页输出中文乱码或抛错。"""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
 
 
 class CatalogError(ValueError):
@@ -38,10 +51,13 @@ def load_catalog(root: Path = ROOT) -> list[dict[str, Any]]:
 
 
 def get_exercise(exercise_id: str, root: Path = ROOT) -> dict[str, Any]:
-    """按 ID 获取练习，错误消息中列出可用 ID。"""
+    """按 ID 获取练习，错误消息中附带拼写相近建议与全部可用 ID。"""
     exercises = load_catalog(root)
     for exercise in exercises:
         if exercise["id"] == exercise_id:
             return exercise
-    available = ", ".join(item["id"] for item in exercises)
-    raise CatalogError(f"未知练习 ID：{exercise_id}；可用：{available}")
+    ids = [item["id"] for item in exercises]
+    matches = difflib.get_close_matches(exercise_id, ids, n=1, cutoff=0.6)
+    hint = f"（你是不是想找：{matches[0]}？）" if matches else ""
+    available = ", ".join(ids)
+    raise CatalogError(f"未知练习 ID：{exercise_id}{hint}；可用：{available}")

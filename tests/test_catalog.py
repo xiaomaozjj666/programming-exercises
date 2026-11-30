@@ -56,6 +56,29 @@ class CatalogTest(unittest.TestCase):
             with self.assertRaisesRegex(CatalogError, "缺少非空字符串字段"):
                 load_catalog(root)
 
+    def test_unknown_id_suggests_close_match(self):
+        with self.assertRaisesRegex(CatalogError, "你是不是想找：c-hello"):
+            get_exercise("c-helo")
+
+    def test_configure_utf8_stdio_handles_reconfigurable_and_plain_streams(self):
+        import io
+        from unittest import mock
+
+        from exercises.catalog import configure_utf8_stdio
+
+        calls = []
+
+        class FakeStream:
+            def reconfigure(self, **kwargs):
+                calls.append(kwargs)
+
+        with (
+            mock.patch("exercises.catalog.sys.stdout", FakeStream()),
+            mock.patch("exercises.catalog.sys.stderr", io.StringIO()),
+        ):
+            configure_utf8_stdio()
+        self.assertEqual(calls, [{"encoding": "utf-8", "errors": "replace"}])
+
 
 if __name__ == "__main__":
     unittest.main()

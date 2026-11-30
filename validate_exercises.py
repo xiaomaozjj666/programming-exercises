@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from exercises.catalog import ROOT
+from exercises.catalog import ROOT, configure_utf8_stdio
 
 REQUIRED_README_SECTIONS = [
     "## 题目描述",
@@ -41,8 +41,11 @@ def _read(path: Path, issues: list[str]) -> str:
 
 
 def _safe_path(
-    root: Path, relative: str, exercise_id: str, issues: list[str]
+    root: Path, relative: object, exercise_id: str, issues: list[str]
 ) -> Path | None:
+    if not isinstance(relative, str) or not relative.strip():
+        issues.append(f"{exercise_id}: 路径必须是非空相对路径字符串：{relative!r}")
+        return None
     path = Path(relative)
     if path.is_absolute() or ".." in path.parts:
         issues.append(f"{exercise_id}: 路径必须是仓库内的相对路径：{relative}")
@@ -66,6 +69,7 @@ def validate_exercises(root: Path = ROOT) -> list[str]:
         return [f"{manifest_path}: 必须包含非空 exercises 数组"]
     exercises = manifest["exercises"]
     seen_ids: set[str] = set()
+    seen_orders: set[int] = set()
     referenced_sources: set[str] = set()
     declared_directories: set[str] = set()
     for index, exercise in enumerate(exercises):
@@ -84,6 +88,13 @@ def validate_exercises(root: Path = ROOT) -> list[str]:
         if exercise_id in seen_ids:
             issues.append(f"{exercise_id}: ID 重复")
         seen_ids.add(exercise_id)
+        order = exercise["order"]
+        if isinstance(order, bool) or not isinstance(order, int):
+            issues.append(f"{exercise_id}: order 必须是整数")
+        elif order in seen_orders:
+            issues.append(f"{exercise_id}: order 重复：{order}")
+        else:
+            seen_orders.add(order)
         if not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", exercise_id):
             issues.append(f"{exercise_id}: ID 必须使用小写 kebab-case")
         paths = {
@@ -200,6 +211,7 @@ def validate_exercises(root: Path = ROOT) -> list[str]:
 
 
 def main() -> int:
+    configure_utf8_stdio()
     issues = validate_exercises()
     if issues:
         print("练习体系校验失败：", file=sys.stderr)

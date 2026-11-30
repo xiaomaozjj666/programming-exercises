@@ -12,7 +12,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from exercises.catalog import ROOT, CatalogError, get_exercise, load_catalog
+from exercises.catalog import (
+    ROOT,
+    CatalogError,
+    configure_utf8_stdio,
+    get_exercise,
+    load_catalog,
+)
 from run_exercise import run_exercises
 
 DEFAULT_PROGRESS_FILE = ROOT / ".exercise-progress.json"
@@ -32,11 +38,13 @@ def load_progress(path: Path = DEFAULT_PROGRESS_FILE) -> dict[str, Any]:
         return empty_progress()
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ProgressError(f"无法读取进度文件 {path}：{exc}") from exc
+    version = data.get("version") if isinstance(data, dict) else None
     if (
         not isinstance(data, dict)
-        or data.get("version") != 1
+        or isinstance(version, bool)
+        or version != 1
         or not isinstance(data.get("exercises"), dict)
     ):
         raise ProgressError(
@@ -45,8 +53,13 @@ def load_progress(path: Path = DEFAULT_PROGRESS_FILE) -> dict[str, Any]:
     for exercise_id, record in data["exercises"].items():
         if not isinstance(exercise_id, str) or not isinstance(record, dict):
             raise ProgressError("进度文件中的练习记录必须是对象")
-        if not isinstance(record.get("first_passed_at"), str) or not isinstance(
-            record.get("last_passed_at"), str
+        first_at = record.get("first_passed_at")
+        last_at = record.get("last_passed_at")
+        if (
+            not isinstance(first_at, str)
+            or not first_at.strip()
+            or not isinstance(last_at, str)
+            or not last_at.strip()
         ):
             raise ProgressError(f"练习 {exercise_id} 缺少通过时间")
     return data
@@ -56,6 +69,7 @@ def save_progress(data: dict[str, Any], path: Path = DEFAULT_PROGRESS_FILE) -> N
     """同目录原子替换，避免测试中断留下半个 JSON 文件。"""
     temporary_name: str | None = None
     try:
+        path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(
             mode="w",
             encoding="utf-8",
@@ -114,11 +128,15 @@ def print_status(path: Path = DEFAULT_PROGRESS_FILE) -> None:
     for exercise in exercises:
         record = progress.get(exercise["id"])
         marker = "x" if record else " "
+        difficulty = exercise.get("difficulty", "未标注")
         timestamp = f" | 最近通过 {record['last_passed_at']}" if record else ""
-        print(f"[{marker}] {exercise['id']} | {exercise['title']}{timestamp}")
-    print(
-        f"完成 {sum(exercise['id'] in progress for exercise in exercises)}/{len(exercises)} 题；进度文件：{path}"
-    )
+        print(
+            f"[{marker}] {exercise['id']:<22} | {difficulty} | {exercise['title']}{timestamp}"
+        )
+    done = sum(exercise["id"] in progress for exercise in exercises)
+    total = len(exercises)
+    pct = int(done * 100 / total) if total else 0
+    print(f"完成 {done}/{total} 题 ({pct}%)；进度文件：{path}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -136,6 +154,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    configure_utf8_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
@@ -150,6 +169,9 @@ def main(argv: list[str] | None = None) -> int:
                 else f"{args.unmark} 原本尚未完成"
             )
             return 0
+        # 提前校验题目 ID 与既有进度文件完整性，避免跑完测试后才发现进度文件损坏
+        get_exercise(args.mark)
+        load_progress(args.file)
         failures = run_exercises([args.mark])
         if failures:
             print(
@@ -159,6 +181,9 @@ def main(argv: list[str] | None = None) -> int:
         record = mark_completed(args.mark, args.file)
         print(f"已标记完成：{args.mark}；最近通过：{record['last_passed_at']}")
         return 0
+    except KeyboardInterrupt:
+        print("\n已中断。", file=sys.stderr)
+        return 130
     except (CatalogError, ProgressError) as exc:
         print(f"错误：{exc}", file=sys.stderr)
         return 2

@@ -302,13 +302,15 @@ int main(int argc, char* argv[]) {
             cout << "ERROR: Invalid base!" << endl;
             return 2;
         }
-        // strtol 溢出时钳位而非未定义行为，随后的 base 范围校验会拒绝非法值
-        int srcBase = (int)strtol(argv[2], nullptr, 10);
-        int dstBase = (int)strtol(argv[3], nullptr, 10);
-        if (srcBase < 2 || srcBase > 36 || dstBase < 2 || dstBase > 36) {
+        // 先按 long 校验 2..36 再收窄为 int，避免 64 位 LP64 平台上 2^32+10 截断回绕成 10
+        long srcVal = strtol(argv[2], nullptr, 10);
+        long dstVal = strtol(argv[3], nullptr, 10);
+        if (srcVal < 2 || srcVal > 36 || dstVal < 2 || dstVal > 36) {
             cout << "ERROR: Invalid base!" << endl;
             return 2;
         }
+        int srcBase = static_cast<int>(srcVal);
+        int dstBase = static_cast<int>(dstVal);
         string result = baseToBase(argv[1], srcBase, dstBase);
         cout << result << endl;
         return result.rfind("ERROR", 0) == 0 ? 1 : 0;
